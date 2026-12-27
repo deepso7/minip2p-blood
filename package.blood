@@ -1,7 +1,7 @@
-/// `minip2p`: experimental libp2p endpoints over QUIC, with a prebuilt native library.
+/// `minip2p`: experimental libp2p endpoints, with a prebuilt native library.
 Package {
     name: "minip2p"
-    version: "0.17.1"
+    version: "0.18.0"
     ffi: Ffi {
         symbols: ["mp_*"]
         linux: Link { lib_dirs: ["lib/linux-x86_64"], libs: ["minip2p_blood_cabi", "gcc_s", "m"] }
