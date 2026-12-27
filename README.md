@@ -19,7 +19,7 @@ A [`PortableEndpoint`](#portable-endpoints) has no sockets: your program moves i
 ## Install
 
 ```sh
-blood pkg add github:deepso7/minip2p-blood@v0.18.0 --name minip2p --allow-ffi
+blood pkg add github:deepso7/minip2p-blood@v0.18.1 --name minip2p --allow-ffi
 ```
 
 `--allow-ffi` is needed because the package links native code, which runs with your program's privileges.
@@ -67,7 +67,7 @@ let endpoint = minip2p.Endpoint.open_with(seed, "/ip4/192.0.2.7/udp/4001/quic-v1
 - `seed` is 32 secure random bytes. Create it once and keep it private: it decides the endpoint's peer id.
 - Anyone who can reach the port can connect. On every `Connected`, compare the whole `peer_id(conn)` with the ids you trust, and `disconnect(conn)` the others.
 
-The [echo example](https://github.com/deepso7/minip2p/tree/v0.18.0/bindings/blood/echo) is a complete program with two peers. `blood map 'minip2p.*' --docs` lists the API.
+The [echo example](https://github.com/deepso7/minip2p/tree/v0.18.1/bindings/blood/echo) is a complete program with two peers. `blood map 'minip2p.*' --docs` lists the API.
 
 ## Configured endpoints
 
@@ -263,10 +263,19 @@ fn local_network() -> minip2p.Config {
 ```
 
 - `with_mdns()` finds peers on the same local network. Everyone there can see the peer id and addresses.
+- mDNS works on every network interface, whatever addresses you listen on. On a machine with several networks, name the local addresses of those it may use:
+
+  ```blood
+  let mdns = minip2p.MdnsConfig.new()
+  mdns.interfaces = .Some(["192.168.1.5"])
+  let config = minip2p.Config.new().with_mdns_config(mdns)
+  ```
+
+  It is silent everywhere else, also when that address goes away, for example because the router gives out another. `MdnsFailed` then has `SelectedAddressUnavailable`, and mDNS starts there again once the address is back.
 - `with_discovery()` tells the peers of a Gossipsub network about each other with signed beacons, and turns Gossipsub on. It needs a first connection, by `connect` or mDNS.
 - Both dial the peers they find. The result is a `Connected`, without `ConnectSettled`, or a `.Discovery` event `DialFailed`. To choose yourself, set `auto_dial` to `.Some(false)` in a `PeerDiscoveryConfig`, pass it to `with_peer_discovery_config`, and dial from `PeerDiscovered` or `known_peers()`. Add `/p2p/` and the peer id to an address before you pass it to `connect`.
 - **Being found is no reason to trust a peer.** Check `peer_id(conn)` as always. Over mDNS, anyone can claim any address for any peer.
-- When mDNS fails, `MdnsFailed` says why, and it tries again by itself. Everything else carries on.
+- When mDNS fails, `MdnsFailed` says why, and it tries again by itself. Everything else carries on, mDNS on other interfaces too.
 
 ### Behind a NAT
 
@@ -414,10 +423,10 @@ This repository is generated. Please send issues and changes to [deepso7/minip2p
 
 | | |
 | --- | --- |
-| Source | [`bbb4f118de66e167e3039bee191412acfe19f081`](https://github.com/deepso7/minip2p/tree/bbb4f118de66e167e3039bee191412acfe19f081) |
+| Source | [`2297b8ee6f6cdd1fbf2ace37810c70f0889b90f0`](https://github.com/deepso7/minip2p/tree/2297b8ee6f6cdd1fbf2ace37810c70f0889b90f0) |
 | Compiler | `rustc 1.91.1 (ed61e7d7e 2025-11-07)` |
-| `lib/linux-x86_64/libminip2p_blood_cabi.a` SHA-256 | `a04f24d153a073396224c9ead473d32047492a4e82a6915dcb0c86985afb364a` |
-| `lib/macos-arm64/libminip2p_blood_cabi.a` SHA-256 | `4a6564b6e707316648d53ce20ae8fb1a011fc854c5e3a38686e7d286e9055fd3` |
+| `lib/linux-x86_64/libminip2p_blood_cabi.a` SHA-256 | `c3a67a07b0cfd44d640c64a9d957c194802eb4a14c096e7db2ec0d145ffcb13d` |
+| `lib/macos-arm64/libminip2p_blood_cabi.a` SHA-256 | `e514d9d22e537b9a4640eededd983cbbe5132073f3f5be74a9425bf08b479f9c` |
 
 `scripts/package-blood.sh` in that repository builds the libraries from `crates/blood-cabi` with the locked dependencies, removes debug information from the Linux one and copies the Blood sources from `bindings/blood/minip2p`.
 
