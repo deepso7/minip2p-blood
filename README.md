@@ -13,13 +13,13 @@ A [`PortableEndpoint`](#portable-endpoints) has no sockets: your program moves i
 ## Requirements
 
 - Linux on x86-64 with glibc, or macOS 15 or later on Apple silicon. The Linux library was built on Ubuntu 24.04.5 LTS (glibc 2.39); linking against an older glibc is untested. Releases are tested on Ubuntu 24.04 and macOS 26.
-- Blood 0.0.22, the version this release is tested with.
+- Blood 0.0.26, the version this release is tested with.
 - What Blood uses to link your program: on Linux, Clang, `ld.lld` and the GCC runtime library (`libgcc_s`); on macOS, Apple's command line tools (`xcode-select --install`).
 
 ## Install
 
 ```sh
-blood pkg add github:deepso7/minip2p-blood@v0.18.1 --name minip2p --allow-ffi
+blood pkg add github:deepso7/minip2p-blood@v0.18.2 --name minip2p --allow-ffi
 ```
 
 `--allow-ffi` is needed because the package links native code, which runs with your program's privileges.
@@ -67,7 +67,7 @@ let endpoint = minip2p.Endpoint.open_with(seed, "/ip4/192.0.2.7/udp/4001/quic-v1
 - `seed` is 32 secure random bytes. Create it once and keep it private: it decides the endpoint's peer id.
 - Anyone who can reach the port can connect. On every `Connected`, compare the whole `peer_id(conn)` with the ids you trust, and `disconnect(conn)` the others.
 
-The [echo example](https://github.com/deepso7/minip2p/tree/v0.18.1/bindings/blood/echo) is a complete program with two peers. `blood map 'minip2p.*' --docs` lists the API.
+The [echo example](https://github.com/deepso7/minip2p/tree/v0.18.2/bindings/blood/echo) is a complete program with two peers. `blood map 'minip2p.*' --docs` lists the API.
 
 ## Configured endpoints
 
@@ -102,11 +102,11 @@ fn open_node(seed: [u8]) -> minip2p.Endpoint needs { minip2p.Native } fails { mi
 
 ### Errors
 
-- **Opening:** `ConfigError.cause` is for your program to act on, `message` for people to read. `AddressInUse`, `AddressNotAvailable` and `PermissionDenied` are about your `with_listen` addresses, and `TooManyEndpoints` means that 64 are open. For `Other`, read the message.
+- **Opening:** `ConfigError.cause` is for your program to act on, `message` for people to read. `AddressInUse`, `AddressNotAvailable` and `PermissionDenied` are about your `with_listen` addresses, `InterfaceUnavailable` is about `with_quic_interface`, and `TooManyEndpoints` means that 64 are open. For `Other`, read the message.
 - **Later calls:** an `Error.Native` has only a `Reason`. `last_error()` says more in words, and `last_driver_error()` as a value, such as `.Swarm { error: .RemoteDoesNotSupport }`. It is `.None` if no driver error was behind the failure, as for an address that doesn't parse or a connection that is gone.
 - **Ask right after the failure**, before you close the endpoint. Both are about the last call on it that failed: the next failure replaces them, but a success doesn't clear them. So they never tell whether a call failed.
 - **Trying again:** if `error.is_retryable()`, the stream is full: make the same call again after its `Writable`. Other errors need something else first. For `StreamNotReady`, wait for `StreamOpened`. For `ResourceExhausted`, wait until something has ended, such as a connection. After `RemoteDoesNotSupport`, trying again won't help. A `send` that returns less than you gave it, or 0, hasn't failed.
-- **`ListenerFailed`** has a `TransportError` in `error`, such as `.Io { kind }`. The listener keeps trying by itself: wait for `ListenerRecovered`.
+- **`ListenerFailed`** has a `TransportError` in `error`, such as `.Io { kind }`. Most listeners keep trying by itself and emit `ListenerRecovered` once they recover; permanent deletion of a pinned QUIC interface (`with_quic_interface`) instead emits `IoErrorKind.NotFound` and requires closing and reopening the endpoint.
 - **Closing:** each of `report.errors` has an `error`, a `DriverError`, and a `message`. `report.outcome` alone says how the close went: a peer that couldn't be told is among the errors too. Like all event data, the messages last only until the next poll.
 
 ### Events
@@ -423,10 +423,10 @@ This repository is generated. Please send issues and changes to [deepso7/minip2p
 
 | | |
 | --- | --- |
-| Source | [`2297b8ee6f6cdd1fbf2ace37810c70f0889b90f0`](https://github.com/deepso7/minip2p/tree/2297b8ee6f6cdd1fbf2ace37810c70f0889b90f0) |
+| Source | [`445de97a2832a7fa1839f73532609c40acfa2306`](https://github.com/deepso7/minip2p/tree/445de97a2832a7fa1839f73532609c40acfa2306) |
 | Compiler | `rustc 1.91.1 (ed61e7d7e 2025-11-07)` |
-| `lib/linux-x86_64/libminip2p_blood_cabi.a` SHA-256 | `c3a67a07b0cfd44d640c64a9d957c194802eb4a14c096e7db2ec0d145ffcb13d` |
-| `lib/macos-arm64/libminip2p_blood_cabi.a` SHA-256 | `e514d9d22e537b9a4640eededd983cbbe5132073f3f5be74a9425bf08b479f9c` |
+| `lib/linux-x86_64/libminip2p_blood_cabi.a` SHA-256 | `2885cabcfb594fd0923e2dd23103a8eff6c70c24ab534d2fdc41b827938f6caf` |
+| `lib/macos-arm64/libminip2p_blood_cabi.a` SHA-256 | `ffa960f40c7712a69b5769398ebc85abb26c66a2956b9576c6564ca56a15b73c` |
 
 `scripts/package-blood.sh` in that repository builds the libraries from `crates/blood-cabi` with the locked dependencies, removes debug information from the Linux one and copies the Blood sources from `bindings/blood/minip2p`.
 

@@ -404,6 +404,8 @@ base64ct 1.8.3 (LICENSE-MIT)
   Copyright (c) 2021-2025 The RustCrypto Project Developers
 bitflags 1.3.2 (LICENSE-MIT)
   Copyright (c) 2014 The Rust Project Developers
+bitflags 2.13.2 (LICENSE-MIT)
+  Copyright (c) 2014 The Rust Project Developers
 block-buffer 0.12.2 (LICENSE-MIT)
   Copyright (c) 2018-2025 The RustCrypto Project Developers
 byteorder 1.5.1 (LICENSE-MIT)
@@ -478,6 +480,8 @@ kem 0.3.0 (LICENSE-MIT)
   Copyright (c) 2021-2026 RustCrypto Developers
 libc 0.2.191 (LICENSE-MIT)
   Copyright (c) The Rust Project Developers
+linux-raw-sys 0.12.1 (LICENSE-MIT)
+  (no copyright notice in the license)
 log 0.4.35 (LICENSE-MIT)
   Copyright (c) 2014 The Rust Project Developers
 lru-slab 0.1.3 (LICENSE-MIT)
@@ -522,6 +526,8 @@ rand_pcg 0.10.3 (LICENSE-MIT)
   Copyright 2018 Developers of the Rand project
 rfc6979 0.6.0 (LICENSE-MIT)
   Copyright (c) 2018-2026 RustCrypto Developers
+rustix 1.1.6 (LICENSE-MIT)
+  (no copyright notice in the license)
 rustls 0.23.49 (LICENSE-MIT)
   Copyright (c) 2016 Joseph Birr-Pixton <jpixton@gmail.com>
 rustls-pki-types 1.16.0 (LICENSE-MIT)
